@@ -275,6 +275,7 @@ snapshot retries the view; no source values are fabricated to make it render.
 | Resource links | Same remote batch/file caps; web index bytes included, sequential unknown-size reads and no recursive indexes |
 | Local catalog batch | 100 files, 8 MiB total |
 | Local folder import | 20,000 directory entries, 100 system candidates; only `.json`/`.rpg` are read, under the system and repository-catalog caps; catalog-only add-ons use the repository catalog budget |
+| `.zip` of a folder | 32 MiB archive and 32 MiB total uncompressed size; stored or deflate entries through the browser's `DecompressionStream`; no ZIP64, encryption or split archives; each entry is stopped past its declared size and checked against its CRC-32; `\` separators read as `/`; `__MACOSX/` and `._*` skipped; then the folder limits above apply |
 | Input text | Generally 10,000 characters; source `max_length` can tighten supported text inputs |
 
 These are application safety limits, not claims about upstream format limits.

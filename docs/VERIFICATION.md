@@ -2,6 +2,25 @@
 
 [← README](../README.md) · [Docs index](README.md) · [How to run checks](DEVELOPMENT.md) · [Historical records](VERIFICATION_HISTORY.md) · [12:37 checkpoint](VERIFICATION_2026-11-16_1237.md)
 
+## System import from .zip, 2026-11-30
+
+**Scegli file** accepts a `.zip` of an exported folder. The archive is read
+with the browser's `DecompressionStream` (no new dependency) and handed to
+the folder import, so selection, catalog review and limits are unchanged.
+
+- `tests/zip.test.ts`: a zipped export yields the same system and catalog
+  bytes as the folder; macOS junk and directories are skipped; backslash
+  separators are read as `/` (fails without that line); inflation past the
+  declared size, CRC mismatch, encryption, malformed and oversized archives
+  are rejected.
+- Real archives of `daggerheart/export` from Windows `Compress-Archive` and
+  .NET `ZipFile`: both stored `\` separators; after the fix each gives
+  Daggerheart 1.2.0 with 0 diagnostics and 589 catalogs.
+- `tests/e2e/system-import.spec.ts`: zip chosen from the file button, preview
+  with one catalog, install; a broken zip shows the error and writes nothing.
+- `npm run check`: 426 passed, 1 skipped. Production e2e on desktop and
+  mobile: 121 passed, 3 skipped.
+
 ## Popup array entries as single rows, 2026-11-30
 
 A `resourceArray` with `pop_up_type` now renders each entry as one row: the

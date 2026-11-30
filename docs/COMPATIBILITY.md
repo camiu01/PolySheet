@@ -1081,6 +1081,7 @@ documentation was inspected on 2026-11-13; real-source checks use pinned derpsy
 | C | `.rpgs` authoring language, macros and imports | Not supported; no partial compiler |
 | D | Compiled `.rpg` package | Only the verified gzip-JSON system envelope; unknown binary variants, indexes and resource archives rejected |
 | E | PolySheet records and `polysheet-backup` v3, legacy v1/v2 restore | Supported, internal only, not interchangeable with A–D |
+| F | `.zip` of an exported folder (system plus `catalogs/`) | Supported as a container only: entries go through the folder import, so A and D rules apply to each file |
 
 Python scripts inspect some `.rpg` files as gzip JSON, while the public dev-tool
 page calls `.rpg` binary. This is evidence about those specific tool paths, not
