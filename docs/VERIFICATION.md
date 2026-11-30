@@ -2,6 +2,18 @@
 
 [← README](../README.md) · [Docs index](README.md) · [How to run checks](DEVELOPMENT.md) · [Historical records](VERIFICATION_HISTORY.md) · [12:37 checkpoint](VERIFICATION_2026-11-16_1237.md)
 
+## Popup array entries as single rows, 2026-11-30
+
+A `resourceArray` with `pop_up_type` now renders each entry as one row: the
+evaluated `pop_up_button_text` opens the card and **Rimuovi** sits on the same
+line. Before, each entry was a tall card with the name above the removal link.
+Checked with the local Daggerheart 1.2.0 export on a restored character.
+
+- `tests/resource-card-inputs.test.tsx`: the summary row opens the card and
+  keeps removal beside it (fails without the change).
+- `npx vitest run`: 423 passed, 1 skipped. Production e2e on desktop and
+  mobile: 119 passed, 3 skipped.
+
 ## Resource card event diagnostics, 2026-11-25
 
 - The Archer import no longer reports
