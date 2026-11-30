@@ -10,6 +10,7 @@ import { githubRepository } from '../importing/github';
 import { discoverRepository, prepareRepositoryBundle, repositorySystemDownload, type RepositoryDiscovery } from '../importing/repository';
 import { folderCatalogs as systemFolderCatalogs, scanLocalFolder, prepareLocalBundle, prepareLocalCatalogFolder, type FolderFile, type LocalFolderDiscovery } from '../importing/local-folder';
 import type { CatalogPreview } from '../importing/catalog';
+import { MAX_ZIP_BYTES, readZip } from '../importing/zip';
 import { installRepositoryBundle } from '../persistence/catalog';
 import { deleteSystem, installSystem } from '../persistence/db';
 import { it } from './it';
@@ -62,10 +63,13 @@ export function Library({ systems, run }: { systems: StoredSystem[]; run: Run })
     } finally { setCatalogProgress(''); }
   }
   async function fromFolder(picked: File[]) {
-    const files: FolderFile[] = picked.map(item => {
+    await fromFiles(picked.map(item => {
       const path = item.webkitRelativePath || item.name;
       return { path, size: item.size, bytes: async () => new Uint8Array(await item.arrayBuffer()) };
-    });
+    }));
+  }
+  /** A picked folder or an unpacked .zip: same discovery, review and limits. */
+  async function fromFiles(files: FolderFile[]) {
     const found = scanLocalFolder(files);
     if (!found.systems.length) {
       if (!found.catalogs.length) throw new Error(it.folderNoSystem);
@@ -150,9 +154,13 @@ export function Library({ systems, run }: { systems: StoredSystem[]; run: Run })
   }
   return <>
     <PageHeading title={it.systems} description={it.systemSubtitle} />
-    <input ref={file} type="file" accept=".json,.rpg,application/json,application/gzip" className="sr-only" aria-label={it.localFile} onChange={e => {
+    <input ref={file} type="file" accept=".json,.rpg,.zip,application/json,application/gzip,application/zip" className="sr-only" aria-label={it.localFile} onChange={e => {
       const f = e.target.files?.[0]; e.target.value = '';
       if (f) void run(() => load(async () => {
+        if (/\.zip$/i.test(f.name)) {
+          if (f.size > MAX_ZIP_BYTES) throw new Error(it.fileTooLarge(MAX_ZIP_BYTES / 1024 / 1024));
+          setCatalogs([]); await fromFiles(readZip(new Uint8Array(await f.arrayBuffer()))); return;
+        }
         if (!/\.(json|rpg)$/i.test(f.name)) throw new Error(it.invalidFile);
         if (f.size > MAX_SYSTEM_BYTES) throw new Error(it.fileTooLarge(8));
         setCatalogs([]); setPreview(await prepareImport(new Uint8Array(await f.arrayBuffer()), f.name));
