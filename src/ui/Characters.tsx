@@ -22,6 +22,7 @@ import { runCharacterLoaded } from '../persistence/character-events';
 import { resolveCharacterOverrides } from '../engine/overrides';
 import { CharacterProgression } from './CharacterProgression';
 import { catalogFields } from '../persistence/catalog';
+import { VersionSwitch } from './VersionSwitch';
 
 /** Name the declared class/origin fields that have no assigned resource yet; nothing is assigned or inferred here. */
 function missingSetup(system: StoredSystem, character: Character): string[] {
@@ -128,6 +129,7 @@ export const CharacterSheet = memo(function CharacterSheet({ character, system, 
     {missing.length > 0 && <div className="notice setup-notice" role="note"><ListChecks size={20} aria-hidden="true" />
       <div><strong>{it.sheetIncomplete}</strong><p>{it.sheetIncompleteHelp} <b>{missing.join(', ')}</b>. {it.sheetIncompleteWhy}</p></div>
       <button type="button" className="button secondary" onClick={() => setSetup(true)}>{it.completeSetup}</button></div>}
+    <VersionSwitch character={character} system={system} run={run} />
     {setup && <CharacterCreator systems={[system]} character={character} onSystemChange={() => undefined}
       run={run} onClose={() => setSetup(false)} onDone={() => setSetup(false)} />}
     {progression && <CharacterProgression character={character} system={system} resources={resources} sheet={context} onClose={() => setProgression(false)} />}

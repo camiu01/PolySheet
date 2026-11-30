@@ -494,3 +494,4 @@ details:not(.sheet-section,.diagnostic-group,.source-collapsible)[open]>summary:
 .source-resource-item .view-composite>.view-wrapper:has(>.view-list){flex:1 1 200px;min-width:0}
 .ticker-buttons{display:inline-flex;gap:8px}
 .source-ticker-row{row-gap:6px}
+.migration-conflicts{margin:12px 0;padding-left:18px;font-size:13px;line-height:1.6;max-height:40vh;overflow:auto}
