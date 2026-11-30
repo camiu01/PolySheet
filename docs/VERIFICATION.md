@@ -2,6 +2,26 @@
 
 [← README](../README.md) · [Docs index](README.md) · [How to run checks](DEVELOPMENT.md) · [Historical records](VERIFICATION_HISTORY.md) · [12:37 checkpoint](VERIFICATION_2026-11-16_1237.md)
 
+## Moving a character to a newer game version, 2026-11-30
+
+Found while updating the local Daggerheart export: a 1.1.0 character could only
+reach 1.2.0 by rewriting a backup. The sheet now offers the newest installed
+version of the same game and shows the plan before any write.
+
+- `tests/migration.test.ts`: values, private resources and rolls move
+  unchanged and the exported backup validates; a removed or retyped field, a
+  resource shared with another character and an encounter each block the move
+  and leave the records unchanged; only newer versions are offered (`1.10.0`
+  after `1.9.0`), never another game.
+- `tests/migration-daggerheart.test.ts` (local-only fixtures): the real Mata
+  Mata moves from 1.1.0 to 1.2.0 with 21 private copies; the 921 catalog
+  templates and the other characters stay on 1.1.0.
+- `tests/e2e/version-switch.spec.ts`: an incompatible 1.1.0 is refused with
+  the field named; a compatible 1.2.0 switches and Vigore stays 7. The first
+  run caught the sheet offering a move back to older versions.
+- `npm run check`: 434 passed, 1 skipped. Production e2e on desktop and
+  mobile: 123 passed, 3 skipped.
+
 ## System import from .zip, 2026-11-30
 
 **Scegli file** accepts a `.zip` of an exported folder. The archive is read

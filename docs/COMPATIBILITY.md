@@ -483,6 +483,7 @@ Tests: `tests/sheet-actions.test.tsx` and desktop/mobile guided-setup acceptance
 | Manual character/resource editing | Supported subset | Typed base values and exact-import references, not official creation-rule validation |
 | Class/race/background/ancestry/heritage JSON catalogs | Partial | Compact immutable templates, locally composed or explicitly reused system, private manual assignment; incompatible entries stay nonassignable |
 | Resource links | Supported discovery, partial catalog semantics | Direct JSON, GitHub root/file/folder, web `index.json`; same strict root types and caps, no HTML crawl or CORS proxy |
+| Move a character to a newer version | Supported subset | Same game id only; all-or-nothing move of values, overrides, private copies and rolls; removed/calculated/retyped fields, unknown resource types, shared records and encounters block it |
 | Remove an installed system | Supported subset | Exact-version confirmation; removes related resources/rolls, blocks character/encounter pins and stale concurrent creation |
 | Combat | Partial | Explicit bounded initialization, initiative and turns, not general events; see [combat](COMBAT.md) |
 | General events, lifecycle effects, equipment and progression | Unsupported | No inferred bonuses, effect stacking/reversal or automatic leveling |

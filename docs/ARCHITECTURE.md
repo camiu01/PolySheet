@@ -145,7 +145,12 @@ hashes the exact UTF-8 text, including an optional BOM; for gzip it hashes the
 compressed file. Whitespace-only
 changes are distinct snapshots. Identical imports are idempotent. Version strings
 are identifiers, not upgrade instructions: no automatic source replacement or
-character migration occurs. `min_app_version` is an original-app constraint,
+character migration occurs. A sheet offers a newer installed version of the same
+game (higher version, or the same version imported later); `src/engine/migration.ts`
+plans the move and `src/persistence/migration.ts` applies it in one transaction.
+Values, overrides and private resource copies move unchanged with the character's
+rolls. Any removed, calculated or retyped field, unknown resource type, shared
+record or encounter membership blocks the whole move; nothing is converted. `min_app_version` is an original-app constraint,
 not a PolySheet minimum version.
 
 `Character.values` contains base values only. The evaluator reads that explicit

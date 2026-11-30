@@ -28,6 +28,7 @@ The characters and Sentieri content are original examples, not external game con
 - Keep multiple characters and immutable system versions. Supported sheet
   components come from the imported definition; edits recalculate supported formulas.
   Unused versions can be removed with confirmation; character/encounter pins block deletion.
+  A character can move to a newer installed version of its game after a compatibility check.
 - Discover systems from a public GitHub source repository and retrieve class,
   race/ancestry, background and heritage catalogs. Select the compiled system file once,
   then reuse the local version. [Import guide](docs/GITHUB_IMPORT.md#source-repositories-and-automatic-catalogs).
