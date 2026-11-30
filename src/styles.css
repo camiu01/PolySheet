@@ -400,6 +400,10 @@ details:not(.sheet-section,.diagnostic-group,.source-collapsible)[open]>summary:
 .source-resource-item .button-row{gap:4px 16px}
 .source-resource-array.no-line .source-resource-item{padding:14px 16px}
 .source-resource-item>.button-row{margin-top:auto}
+/* A popup entry is one summary row: the summary opens the card, removal sits on the same line. */
+.source-resource-item.source-resource-row{flex-direction:row;align-items:center;gap:12px;padding:8px 14px}
+.source-resource-row>button.link-button{flex:1 1 auto;min-width:0;text-align:left;align-self:center}
+.source-resource-item.source-resource-row>button.danger-text{flex:none;margin-left:auto}
 .source-resource-section>:not(.source-resource-item):not(:has(.source-resource-item)){grid-column:1/-1;justify-self:start}
 .source-resource-section>.source-resource-item,.source-resource-section>.view-wrapper:has(>.source-resource-item){justify-self:stretch}
 

@@ -124,7 +124,7 @@ function ArrayItem({ node: v, definition, record, context, editable, popUp, onSe
   // The entry name stays in the accessible name only; visibly "Rimuovi" sits inside the entry it removes.
   const removeButton = <button type="button" className="link-button danger-text" aria-label={`${it.removeEntry} · ${record.name}`} onClick={() => onRemove(record)}>
     <Trash2 size={15} aria-hidden="true" />{it.removeEntry}</button>;
-  return <article className="source-resource-item">
+  return <article className={popUp ? 'source-resource-item source-resource-row' : 'source-resource-item'}>
     {popUp ? <>
       <button type="button" className="link-button" onClick={() => onSelect(record)}>
         {v.pop_up_button_text != null ? textValue(evaluateItem(context, definition, record, v.pop_up_button_text)) : record.name}

@@ -48,3 +48,22 @@ it.each(['resourceSection', 'resourceArray'])('updates an open %s card after rep
     expect(screen.getByRole('spinbutton', { name: 'amount' })).toHaveValue(3);
   }
 });
+
+it('shows a popup array entry as one row: its evaluated summary opens the card and removal stays beside it', () => {
+  const stats = [base('weapons', 'array', [], 'resource')];
+  const definition = { id: 'weapon', name: 'Weapon', stats: [base('name', 'string', ''), base('damage', 'string', '')],
+    display_view: { id: 'body', type: 'text', text: { type: 'stat', stat: 'damage' } } };
+  const record = { id: 'sword', systemKey: 'sys', definitionId: 'weapon', name: 'Greatsword', values: { name: 'Greatsword', damage: 'd10+3' } };
+  const summary = { type: 'concat', components: { type: 'list', components: [
+    { type: 'stat', stat: 'name' }, { type: 'constant', value: ' · ', value_type: 'string' }, { type: 'stat', stat: 'damage' }] } };
+  const view = { id: 'weapons', type: 'resourceArray', stat: 'weapons', resource_id: 'weapon', view_type: 'edit',
+    pop_up_type: 'bottomSheet', pop_up_button_text: summary };
+  render(<RenderView input={view} context={{ stats, values: { weapons: [{ resourceId: 'sword' }] }, resources: [record],
+    resourceDefinitions: [definition], onCommit: vi.fn() }} />);
+  const open = screen.getByRole('button', { name: 'Greatsword · d10+3' });
+  const row = open.closest('article')!;
+  expect(row).toHaveClass('source-resource-row');
+  expect(row).toContainElement(screen.getByRole('button', { name: 'Rimuovi · Greatsword' }));
+  fireEvent.click(open);
+  expect(screen.getByRole('dialog', { name: 'Greatsword' })).toHaveTextContent('d10+3');
+});
