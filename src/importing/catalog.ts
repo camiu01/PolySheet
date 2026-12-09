@@ -12,8 +12,14 @@ export interface CatalogPreview {
 export const MAX_REPOSITORY_CATALOG_BYTES = 24 * 1024 * 1024;
 /** PF2e publishes 1,089 feat files besides its classes, ancestries, heritages and backgrounds. */
 export const MAX_REPOSITORY_CATALOG_FILES = 2000;
-/** Catalog templates materialize private graphs, never shared mutable character references. */
-export const CATALOG_ROOTS = ['class', 'race', 'ancestry', 'heritage', 'background', 'feat', 'monster', 'spell', 'weapon', 'armor', 'item'];
+/**
+ * A catalog root may be any resource type the selected system defines (for example `subclass`,
+ * `class_option` or `beastform`). Templates still materialize private graphs, never shared
+ * mutable character references; characters are not resources, so no root type is excluded.
+ */
+export function isCatalogRoot(system: StoredSystem, resourceId: unknown) {
+  return system.definition.resources.some(d => d.id === resourceId);
+}
 /**
  * Read a complete snapshot, validating optional resource-array removal history.
  * @remarks No prior graph is merged. Conflicting current/deleted IDs are ambiguous
@@ -47,7 +53,7 @@ export async function catalogDigest(original: string) {
 export async function prepareCatalogTemplate(original: string, source: string, system: StoredSystem): Promise<CatalogPreview> {
   const input = object(boundedJson(original)), stats = object(input.stats);
   const definition = system.definition.resources.find(d => d.id === input.resource_id);
-  if (!definition || !CATALOG_ROOTS.includes(definition.id) || source.length > 2000)
+  if (!definition || source.length > 2000)
     throw new Error(it.catalogFormat);
   const name = object(stats.name).value;
   if (typeof name !== 'string' || !name.trim() || name.length > 500
@@ -74,7 +80,7 @@ export async function prepareCatalogTemplate(original: string, source: string, s
  */
 export async function prepareCatalog(original: string, source: string, system: StoredSystem): Promise<CatalogPreview> {
   const input = object(boundedJson(original));
-  if (!CATALOG_ROOTS.includes(String(input.resource_id))) throw new Error(it.catalogFormat);
+  if (!isCatalogRoot(system, input.resource_id)) throw new Error(it.catalogFormat);
   const rootId = crypto.randomUUID(), resources: ResourceInstance[] = [];
   function convert(input: unknown, path: string, id = crypto.randomUUID()): { resourceId: string } {
     if (resources.length >= 10000) throw new Error(it.resourceItemsLimit);
