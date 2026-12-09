@@ -33,7 +33,8 @@ export interface EffectContext {
   evaluate(value: unknown): unknown;
   dispatch(event: unknown): EffectTerminal | undefined;
   /** Draw these rolls now, record them for display and return their summed total; absent where results cannot be shown. */
-  rollNow?(rolls: PreparedRoll[]): number;
+  /** Roll immediately: the summed total and one total per rollable, in source order. */
+  rollNow?(rolls: PreparedRoll[]): { total: number; rows: number[] };
   /** Replace or add to a character base value when the running mechanic cannot be reverted; false keeps an override. */
   writeBase?(statId: string, value: Json, mode?: ResourceWriteMode): boolean;
   /** Run the mechanics of one resource for a scoped event name. */
@@ -321,13 +322,15 @@ function applyStatEffect(effect: Record<string, unknown>, ctx: EffectContext) {
 /**
  * Roll immediately and expose the sum of every rolled formula as `$event.result` to `on_result_effect`
  * (5e short rest heals by the hit dice total). The command stays atomic: nothing persists if a later step fails.
+ * PolySheet extension, not in the upstream format: `$event.result_1`, `$event.result_2`… hold each
+ * rollable's own total in source order, so a system can compare dice (Daggerheart Hope and Fear).
  * @see https://docs.rpg-companion.app/Effects/roll
  */
 function runRollResult(effect: Record<string, unknown>, rolls: PreparedRoll[], ctx: EffectContext, depth: number) {
   if (!ctx.rollNow) throw new Error('Effetto successivo al tiro non supportato.');
-  const result = ctx.rollNow(rolls);
+  const { total: result, rows } = ctx.rollNow(rolls);
   const previous = ctx.variables.$event;
-  ctx.variables.$event = { ...object(previous ?? {}), result };
+  ctx.variables.$event = { ...object(previous ?? {}), result, ...Object.fromEntries(rows.map((row, i) => [`result_${i + 1}`, row])) };
   try { return executeEffect(object(effect.on_result_effect), ctx, depth + 1); }
   finally { ctx.variables.$event = previous; }
 }

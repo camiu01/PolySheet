@@ -389,7 +389,7 @@ details:not(.sheet-section,.diagnostic-group,.source-collapsible)[open]>summary:
 .modal-body .view-composite>.view-wrapper>.field{margin-block:0}
 .section-heading:empty{display:none}
 .modal-body .source-resource-item .view-composite{justify-content:flex-start!important}
-.modal-body .view-wrapper:has(>.choice-field){flex:0 1 280px}
+.modal-body .view-composite>.view-wrapper:has(>.choice-field){flex:0 1 280px}
 .modal-body .choice-field{min-width:220px}
 .modal-body .view-wrapper:has(>.view-composite)+.view-wrapper:has(>.view-composite){margin-top:12px}
 .source-form-controls>.base-grid{margin-top:16px}
@@ -495,3 +495,33 @@ details:not(.sheet-section,.diagnostic-group,.source-collapsible)[open]>summary:
 .ticker-buttons{display:inline-flex;gap:8px}
 .source-ticker-row{row-gap:6px}
 .migration-conflicts{margin:12px 0;padding-left:18px;font-size:13px;line-height:1.6;max-height:40vh;overflow:auto}
+/* Sheet styles: user layout (order, half width) and themes scoped to the sheet. */
+.sheet-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+.sheet-sections>.sheet-anchor{grid-column:1/-1;min-width:0}
+.sheet-sections>.sheet-half{grid-column:auto}
+@media(max-width:900px){.sheet-sections{grid-template-columns:1fr}.sheet-sections>.sheet-half{grid-column:1/-1}}
+.sheet-main[data-sheet-font=serif]{font-family:var(--heading)}
+.sheet-main[data-sheet-font=mono]{font-family:var(--numbers)}
+.sheet-main[data-sheet-font=sans]{font-family:"Segoe UI",system-ui,sans-serif}
+.sheet-main[data-sheet-density=compact] .sheet-section{margin-bottom:12px}
+.sheet-main[data-sheet-density=compact] .stat-block{padding:10px 8px}
+.sheet-main[data-sheet-density=compact] .section-heading{padding-block:8px}
+.sheet-main[data-sheet-theme]:not([data-sheet-theme=polysheet]) :is(.sheet-sections,.sheet-navigation){color:var(--ink)}
+.sheet-main[data-sheet-theme=pergamena] :is(.sheet-sections,.sheet-navigation){--bg:#efe6d0;--surface:#f8f2e3;--surface-soft:#ebe1c8;--ink:#2b261e;--muted:#5f5646;--line:#8b7c62;--accent:#6b4e22;--accent-soft:#e3d6b6;--on-accent:#fffaf0;--input:#fffbf2;--danger:#9a302b;--warning:#6b4e22;--warning-bg:#efe2c2}
+.sheet-main[data-sheet-theme=pergamena] .sheet-section{border-width:2px;border-radius:4px;box-shadow:0 1px 0 var(--line)}
+.sheet-main[data-sheet-theme=pergamena] .section-heading{background:var(--surface-soft);text-align:center;letter-spacing:.6px}
+.sheet-main[data-sheet-theme=pergamena] .stat-block{background:var(--surface);border:2px solid var(--ink);border-radius:4px 4px 18px 18px}
+.sheet-main[data-sheet-theme=notte] :is(.sheet-sections,.sheet-navigation){--bg:#0b1020;--surface:#111933;--surface-soft:#18224a;--ink:#dfe6ff;--muted:#9aa6cc;--line:#2a3766;--accent:#8fb3ff;--accent-soft:#1c2a55;--on-accent:#0b1020;--input:#0d1428}
+.sheet-main[data-sheet-theme=contrasto] :is(.sheet-sections,.sheet-navigation){--bg:#000;--surface:#000;--surface-soft:#1a1a1a;--ink:#fff;--muted:#e6e6e6;--line:#fff;--accent:#ffd60a;--accent-soft:#332b00;--on-accent:#000;--input:#000}
+.sheet-main[data-sheet-theme=contrasto] .sheet-section,.sheet-main[data-sheet-theme=contrasto] .stat-block{border-width:2px}
+.sheet-main[style*="--sheet-accent"] :is(.sheet-sections,.sheet-navigation){--accent:var(--sheet-accent)}
+.sheet-style-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px}
+.sheet-style-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line)}
+.sheet-style-list li:last-child{border-bottom:0}
+.sheet-style-list .sheet-style-name{flex:1 1 160px;font-size:14px;font-weight:600}
+.sheet-style-list li.is-hidden .sheet-style-name{color:var(--muted);text-decoration:line-through}
+.sheet-style-list label{display:inline-flex;align-items:center;gap:6px;font-size:12px;min-height:44px}
+.sheet-style-presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.sheet-style-fieldset{border:0;padding:0;margin:20px 0 0}
+.sheet-style-fieldset legend{font-size:13px;font-weight:600;margin-bottom:10px}
+.sheet-style-fieldset input[type=radio]{width:18px;min-height:18px;accent-color:var(--accent)}

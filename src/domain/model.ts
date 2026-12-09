@@ -5,6 +5,7 @@
  */
 import { z } from 'zod';
 import { isPhoto } from './photo';
+import type { SheetStyle } from './sheet-style';
 
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 export type Node = Record<string, unknown> & { type: string };
@@ -110,6 +111,8 @@ export interface Character {
   resourceIds: string[];
   /** Mechanic-owned overrides, never merged into `values`. */
   overrides?: CharacterOverrides;
+  /** Optional per-character sheet style; falls back to the game style. */
+  sheetStyle?: SheetStyle;
   createdAt: string;
   updatedAt: string;
   revision: number;
@@ -154,6 +157,8 @@ export interface Roll {
 }
 export interface Preferences {
   id: 'app'; theme: 'light' | 'dark'; historyLimit: number; locale?: 'it' | 'en';
+  /** Sheet style per game, keyed by system definition id so it survives version changes. */
+  sheetStyles?: Record<string, SheetStyle>;
 }
 /** Narrow an untrusted non-array object or throw a path-qualified error. */
 export function object(value: unknown, path = '$'): Record<string, unknown> {

@@ -474,5 +474,16 @@ export const en: Copy = {
   viewCheckboxStat: 'Checkbox without a base boolean stat', viewPagesRequired: 'Page views required',
   viewPageNames: 'Names and pages do not match', viewResourcePath: 'Resource path required',
   viewCounterNumeric: 'The counter requires a numeric stat', viewPickerBase: 'The picker requires a direct base field',
-  viewComplexValue: 'Complex value cannot be shown as text'
+  viewComplexValue: 'Complex value cannot be shown as text',
+  sheetStyle: 'Sheet style', sheetStyleScope: 'Apply to', sheetStyleGame: 'All characters of',
+  sheetStyleCharacter: 'This character only', sheetStyleSections: 'Sections',
+  sheetStyleSectionsHelp: 'Reorder, hide or place sections side by side. The imported system does not change.',
+  sheetStyleUp: 'Move up', sheetStyleDown: 'Move down', sheetStyleVisible: 'Visible', sheetStyleHalf: 'Half width',
+  sheetStyleTheme: 'Theme', sheetStyleAccent: 'Main color', sheetStyleAccentReset: 'Theme color',
+  sheetStyleFont: 'Font', sheetStyleDensity: 'Density',
+  sheetStylePresets: { polysheet: 'PolySheet', pergamena: 'Parchment', notte: 'Night', contrasto: 'High contrast' },
+  sheetStyleFonts: { serif: 'Serif', sans: 'Sans serif', mono: 'Monospace' },
+  sheetStyleDensities: { comfortable: 'Comfortable', compact: 'Compact' },
+  sheetStyleReset: 'Reset to default', sheetStyleUseGame: 'Use the game style',
+  sheetStyleSaved: 'Sheet style saved.'
 };

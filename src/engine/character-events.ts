@@ -184,7 +184,8 @@ export function executeCharacterEvent(system: StoredSystem, character: Character
       preflightRolls(rows);
       const rolled = rows.map(row => ({ text: row.text, results: row.formulas.map(expression => rollEventDice(expression, random)) }));
       executedRolls.push(...rolled);
-      return rolled.reduce((sum, row) => sum + row.results.reduce((total, roll) => total + roll.total, 0), 0);
+      const rowTotals = rolled.map(row => row.results.reduce((total, roll) => total + roll.total, 0));
+      return { total: rowTotals.reduce((sum, row) => sum + row, 0), rows: rowTotals };
     },
     writeBase(statId: string, value: Json, mode: ResourceWriteMode = 'set') {
       if (!permanentMechanic(system.definition, ctx.mechanicId)) return false;
