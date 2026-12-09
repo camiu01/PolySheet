@@ -184,7 +184,8 @@ export function validateEffect(effect: Record<string, unknown>, definition: Syst
   switch (effect.type) {
     case 'sequence': {
       fields(effect, ['type', 'effects', 'synchronous']);
-      if (effect.synchronous === false || !Array.isArray(effect.effects) || !effect.effects.length || effect.effects.length > 100)
+      // An empty sequence is the exporters' no-op branch (5e `short_rest` fallback clause).
+      if (effect.synchronous === false || !Array.isArray(effect.effects) || effect.effects.length > 100)
         throw new Error('Solo sequenze sincrone supportate.');
       for (const child of effect.effects) validateEffect(object(child), definition, ancestors, budget, true);
       return;

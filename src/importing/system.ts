@@ -384,13 +384,23 @@ export function diagnose(system: SystemDefinition): Diagnostic[] {
   system.character_sheet_sections.forEach((s, i) => checkView(s.view, `$.character_sheet_sections[${i}].view`, system.character_stats));
   checkView(system.character_search_item_view, '$.character_search_item_view', system.character_stats);
   if (system.character_creation_flow.length) {
-    report('$.character_creation_flow', 'Pagine di creazione disponibili come bozza guidata; azioni di pagina eseguite sulla bozza per setStat, addToStat, sequence, when, forEach e fireEvent differito. pre_edit e gli altri effetti vengono saltati e segnalati.');
+    // Pages without hooks run fully as a guided draft; only declared hooks can be skipped.
+    const hooks = ['on_page_open', 'pre_edit', 'post_edit', 'on_page_close'];
+    if (system.character_creation_flow.some(page => hooks.some(key => object(page)[key] != null)))
+      report('$.character_creation_flow', 'Pagine di creazione disponibili come bozza guidata; azioni di pagina eseguite sulla bozza per setStat, addToStat, sequence, when, forEach e fireEvent differito. pre_edit e gli altri effetti vengono saltati e segnalati.');
     system.character_creation_flow.forEach((page, i) => {
       if (page && typeof page === 'object' && object(page).view)
         checkView(object(page).view, `$.character_creation_flow[${i}].view`, system.character_stats);
     });
   }
-  if (system.mechanics.length) report('$.mechanics', `${system.mechanics.length} meccaniche dichiarate. Eseguiti gli eventi espliciti del personaggio e delle schede risorsa; lifecycle, progressione e flussi asincroni non eseguiti.`);
+  // Each declared name must resolve to one runnable mechanic; report only mechanics that cannot run.
+  const unrunnable = system.mechanics.filter(item => {
+    const mechanic = object(item);
+    const names = [...eventNames(mechanic.event_names), ...eventNames(mechanic.revert_event_names)];
+    if (mechanic.calculated_event_names != null || mechanic.calculated_revert_event_names != null || !names.length) return true;
+    return names.some(name => { try { characterEventPlan(system, { name }); return false; } catch { return true; } });
+  }).map(item => String(object(item).id));
+  if (unrunnable.length) report('$.mechanics', `${unrunnable.length} di ${system.mechanics.length} meccaniche non eseguibili (sottoscrizioni dinamiche, gestori multipli o effetti non supportati): ${unrunnable.slice(0, 10).join(', ')}.`);
   if (Object.keys(system.progression_systems).length) report('$.progression_systems', 'Progressione automatica non supportata.');
   if (!system.dice) report('$.dice', 'Definizioni dadi assenti nella variante storica. Disponibile solo il lanciatore manuale dell’app.');
   system.resources.forEach((r, i) => {
