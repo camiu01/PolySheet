@@ -288,8 +288,19 @@ character dispatcher instead of declaring every event field unknown. Unsupported
 resource/combat/draft scopes and handlers retain diagnostics. Current pinned
 package totals are 184 / 183 / 357 for 5e / 5e2024 / PF2e, replacing the earlier
 273 / 272 / 409 totals. These reductions do not establish full system support.
-The broad character mechanics notice now describes partial explicit-command
-support rather than incorrectly claiming that no mechanics run.
+The character mechanics notice now lists only mechanics that cannot run: no
+subscribed name, a dynamic subscription, several handlers for one name, or an
+effect outside the supported subset (for example `synchronous: false`). A system
+whose mechanics all resolve gets no notice. Likewise the creation-flow notice
+appears only when a page declares `on_page_open`, `pre_edit`, `post_edit` or
+`on_page_close`; pages with only a view run fully as a guided draft. An empty
+`sequence` (`effects: []`) is a valid no-op branch.
+
+Deliberate limits, unchanged: `pre_edit` and open/close hooks (upstream
+semantics are not documented, and the generated 5e and Daggerheart flows declare
+none), asynchronous sequences and iterations (no ordering contract to follow),
+dynamic subscriptions and `progression_systems` effects (the generated 5e file
+declares none; level-up is the explicit `level_up` mechanic).
 
 Still unimplemented from the reported request: the official creation lifecycle
 (`pre_edit`, open/close, final `post_edit`), full `progression_systems` effects,

@@ -63,6 +63,33 @@ All displayed system labels and formulas come from the pinned import.
   resolution and the XP summary. XP is displayed, **not automatically granted**.
   Healing a source-resolved encounter can make it active again.
 
+## Generated 5e combat system
+
+Shape verified by `tests/dnd-5e.test.ts` for a generated system:
+
+- `combatant_types[]`: `id`, `name`, `side`, optional `shows_in_party`,
+  `template_resource_id`, `instance_resource_id`, `on_create`, `is_defeated`,
+  `header_view`, `card_view`.
+  - Character: `template_resource_id: 'character'`, `instance_resource_id: null`.
+    Its HP edits write the live character.
+  - Monster: `template_resource_id: 'monster'` plus an instance resource, such as
+    `monster_combatant`. Catalog monsters are accepted only with an instance
+    resource. The instance resource reads the monster through `$resource.*`:
+    base `hp`, calculated `hp_max`, `armor_class` and `initiative` (the `dex_mod`
+    ladder over `$resource.dex`). `on_create` is a `sequence` of `setStat`/`set`,
+    one per stat, such as `hp = $resource.hit_points`.
+  - Use the same stat ids in both scopes, so one formula serves every combatant.
+- `initiative_system`: `when_to_set` `perCombat` or `perRound`, `has_turns`,
+  `roll_formula` (for example the string `1d20`), `initiative_modifier`
+  (`stat: 'initiative'`), `initiative_tie_breakers: []`.
+- `stats: []`. `difficulty_levels`, `encounter_resolution_message` and
+  `is_encounter_within_difficulty_level` are optional.
+- `is_defeated`: a boolean such as `hp <= 0`. It is shown, never used to skip
+  turns.
+
+Engine limits: only characters run sheet events in the tracker. Monster cards
+are not wired to events, and there is no `floor` formula.
+
 ## Not implemented
 
 General combat mechanics/event dispatch, lifecycle effects, stacking/reversal,

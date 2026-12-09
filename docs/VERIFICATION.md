@@ -2,6 +2,24 @@
 
 [← README](../README.md) · [Docs index](README.md) · [How to run checks](DEVELOPMENT.md) · [Historical records](VERIFICATION_HISTORY.md) · [12:37 checkpoint](VERIFICATION_2026-11-16_1237.md)
 
+## Generated D&D 5e 1.3.0 playability, 2026-12-09
+
+The generated 5e export (sibling `daggerheart` repository, `export-5e`) imported
+with three partial-support notes. The **Riposo breve** chip was inert because its
+mechanic used an empty `sequence` as a no-op branch; empty sequences are now
+accepted. The mechanics and creation-flow notes were blanket notices; they now
+name only mechanics that cannot run and appear only for declared page hooks.
+
+Checks:
+- `tests/mechanics-diagnostics.test.ts`: empty sequence, per-mechanic notice and
+  hook-only creation notice on original fixtures.
+- `tests/dnd-5e.test.ts` (local-only; set `DND5E_SYSTEM` to the export path when
+  the repository is not a sibling): no mechanics, creation or `on_tap_event`
+  notes; every mechanic plans; a stored fighter runs short and long rest,
+  level-up and a check; a character and a monster share the tracker with the
+  `combat_system` shape in [combat](COMBAT.md#generated-5e-combat-system).
+- `npm run check`: passed.
+
 ## Built-in sheet styles, roll totals and Daggerheart 2.0.0, 2026-12-09
 
 **Ready-made styles.** 5e, 5e2024 and Daggerheart now ship a style that
