@@ -10,7 +10,7 @@ import { rollDice } from '../engine/dice';
 import { db, attachResource, saveRoll } from '../persistence/db';
 import { deleteResource } from '../persistence/resources';
 import { ResourceEditor } from './ResourceEditor';
-import { exportBackup, restoreBackup, validateBackup, type ValidBackup } from '../persistence/backup';
+import { exportBackup, restoreBackup, validateBackup, type RestoreMode, type ValidBackup } from '../persistence/backup';
 import { RenderView } from './renderer';
 import { CompatibilityBadge, Empty, Modal, PageHeading, SystemSelect, Warning, download, readFile, type Run } from './shared';
 import { useUi } from './store';
@@ -128,6 +128,7 @@ export function Settings({ preferences, run }: { preferences: Preferences; run: 
   const file = useRef<HTMLInputElement>(null);
   const [backup, setBackup] = useState<{ text: string; data: ValidBackup } | null>(null);
   const [restoring, setRestoring] = useState(false);
+  const [mode, setMode] = useState<RestoreMode>('all');
   return <>
     <PageHeading title={it.settings} description={it.settingsSubtitle} />
     <div className="settings-grid"><section className="settings-panel"><h2>{it.appearance}</h2><div className="theme-options">{(['light', 'dark'] as const).map(theme => <button key={theme} className={`theme-option ${preferences.theme === theme ? 'selected' : ''}`} aria-pressed={preferences.theme === theme} onClick={() => void run(() => db.preferences.put({ ...preferences, theme }))}>{theme === 'light' ? <Sun /> : <Moon />}{theme === 'light' ? it.light : it.dark}</button>)}</div>
@@ -148,14 +149,14 @@ export function Settings({ preferences, run }: { preferences: Preferences; run: 
       <section className="settings-panel backup-panel"><div className="panel-icon"><HardDrive size={24} /></div><h2>{it.backup}</h2><p className="muted">{it.backupHelp}</p><div className="button-row"><button className="button primary" onClick={() => void run(async () => download(await exportBackup(), `polysheet-${new Date().toISOString().slice(0, 10)}.json`))}><ArrowDownToLine size={17} />{it.export}</button><button className="button secondary" onClick={() => file.current?.click()}><Upload size={17} />{it.restore}</button></div>
         <input ref={file} type="file" accept=".json,application/json" aria-label={it.restore} className="sr-only" onChange={e => {
           const f = e.target.files?.[0]; e.target.value = '';
-          if (f) void run(async () => { const text = await readFile(f, 32 * 1024 * 1024); setBackup({ text, data: await validateBackup(text) }); });
+          if (f) void run(async () => { const text = await readFile(f, 32 * 1024 * 1024); setBackup({ text, data: await validateBackup(text) }); setMode('all'); });
         }} />
       </section></div>
-    {backup && <Modal title={it.restoreTitle} onClose={() => !restoring && setBackup(null)}><p>{it.restoreHelp}</p><p>{backup.data.systems.length} {it.systems} · {backup.data.characters.length} {it.characters} · {backup.data.resources.length} {it.resources} · {backup.data.rolls.length} {it.rollsLabel}</p><div className="modal-actions"><button className="button secondary" disabled={restoring} onClick={() => setBackup(null)}>{it.cancel}</button><button className="button danger" disabled={restoring} onClick={() => {
+    {backup && <Modal title={mode === 'all' ? it.restoreTitle : it.restore} onClose={() => !restoring && setBackup(null)}><fieldset className="theme-options" disabled={restoring}><legend>{it.restoreMode}</legend>{([['all', it.restoreAll], ['characters', it.restoreCharactersOnly], ['games', it.restoreGamesOnly]] as const).map(([value, label]) => <label key={value}><input type="radio" name="restore-mode" checked={mode === value} onChange={() => setMode(value)} /> {label}</label>)}</fieldset><p>{mode === 'all' ? it.restoreHelp : mode === 'characters' ? it.restoreCharactersHelp : it.restoreGamesHelp}</p><p>{backup.data.systems.length} {it.systems} · {backup.data.characters.length} {it.characters} · {backup.data.resources.length} {it.resources} · {backup.data.rolls.length} {it.rollsLabel}</p><div className="modal-actions"><button className="button secondary" disabled={restoring} onClick={() => setBackup(null)}>{it.cancel}</button><button className={`button ${mode === 'all' ? 'danger' : 'primary'}`} disabled={restoring} onClick={() => {
       setRestoring(true); void run(async () => {
-        try { await restoreBackup(backup.text); setBackup(null); useUi.getState().navigate('characters'); } finally { setRestoring(false); }
+        try { await restoreBackup(backup.text, undefined, mode); setBackup(null); useUi.getState().navigate('characters'); } finally { setRestoring(false); }
       }, it.restored);
-    }}>{it.confirmRestore}</button></div></Modal>}
+    }}>{mode === 'all' ? it.confirmRestore : it.restore}</button></div></Modal>}
   </>;
 }
 

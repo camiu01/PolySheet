@@ -103,6 +103,51 @@ describe('backup v2 and legacy v1', () => {
     expect(after).toEqual(before);
     expect((await database.systems.get(system.key))?.original).toBe(demoOriginal);
   });
+  it('restores only games without touching characters, rolls or preferences', async () => {
+    const { system, c } = await setup();
+    await database.resources.add({ id: 'cat', systemKey: system.key, definitionId: 'ricordo', name: 'Catalogo', values: {} });
+    const backup = await exportBackup(database);
+    await database.resources.delete('cat'); await database.systems.clear();
+    await database.characters.update(c.id, { name: 'Locale' });
+    await database.preferences.put({ id: 'app', theme: 'dark', historyLimit: 7 });
+    await restoreBackup(backup, database, 'games');
+    expect(await database.systems.get(system.key)).toBeDefined();
+    expect(await database.resources.get('cat')).toBeDefined();
+    expect((await database.characters.get(c.id))?.name).toBe('Locale');
+    expect((await database.preferences.get('app'))?.historyLimit).toBe(7);
+  });
+  it('restores only characters, installing a missing system from the file', async () => {
+    const { system, c } = await setup();
+    await database.resources.add({ id: 'r', systemKey: system.key, definitionId: 'ricordo', name: 'Mappa', values: { titolo: 'Il passo', testo: '' } });
+    await attachResource(c.id, 'r', database);
+    await database.resources.add({ id: 'cat', systemKey: system.key, definitionId: 'ricordo', name: 'Catalogo', values: {} });
+    await saveRoll({ id: 'roll', systemKey: system.key, characterId: c.id, formula: '1d6', results: [4], total: 4, createdAt: new Date().toISOString() }, 33, database);
+    await database.preferences.put({ id: 'app', theme: 'dark', historyLimit: 33 });
+    const backup = await exportBackup(database);
+    await Promise.all([database.systems.clear(), database.characters.clear(), database.resources.clear(), database.rolls.clear()]);
+    await database.preferences.put({ id: 'app', theme: 'light', historyLimit: 5 });
+    await restoreBackup(backup, database, 'characters');
+    expect((await database.characters.get(c.id))?.resourceIds).toEqual(['r']);
+    expect(await database.systems.get(system.key)).toBeDefined();
+    expect(await database.resources.count()).toBe(2);
+    expect(await database.rolls.get('roll')).toBeDefined();
+    expect((await database.preferences.get('app'))?.theme).toBe('light');
+    // An existing local character with another id survives.
+    await createCharacter(system, 'Bea', database);
+    await restoreBackup(backup, database, 'characters');
+    expect(await database.characters.count()).toBe(2);
+  });
+  it('refuses characters whose installed system differs from the backup', async () => {
+    const { system } = await setup();
+    const backup = await exportBackup(database);
+    await database.systems.update(system.key, { digest: 'f'.repeat(64) });
+    await database.characters.clear();
+    await expect(restoreBackup(backup, database, 'characters')).rejects.toThrow(system.definition.name);
+    expect(await database.characters.count()).toBe(0);
+    await database.characters.clear();
+    const empty = JSON.parse(backup); empty.characters = [];
+    await expect(restoreBackup(JSON.stringify(empty), database, 'characters')).rejects.toThrow('non contiene personaggi');
+  });
   it('validates before modifying any existing data', async () => {
     const { c } = await setup();
     const original = JSON.parse(await exportBackup(database));

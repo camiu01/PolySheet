@@ -215,17 +215,46 @@ export async function validateBackup(text: string) {
   return { ...data, systems };
 }
 export type ValidBackup = Awaited<ReturnType<typeof validateBackup>>;
-/** Revalidate, then replace every table in one rollback-safe IndexedDB transaction. */
-export async function restoreBackup(backupText: string, database: SheetDatabase = db) {
+/** `all` replaces the archive; `characters` and `games` merge a subset and leave the rest untouched. */
+export type RestoreMode = 'all' | 'characters' | 'games';
+/**
+ * Revalidate, then write in one rollback-safe IndexedDB transaction.
+ * - `all`: replace every table (historical behaviour).
+ * - `games`: upsert systems and the resources no character owns; characters, rolls, combats and preferences stay.
+ * - `characters`: upsert characters, their resources and rolls. A system missing locally is installed from the
+ *   file together with its game resources; one installed with the same key but a different digest is refused.
+ */
+export async function restoreBackup(backupText: string, database: SheetDatabase = db, mode: RestoreMode = 'all') {
   const data = await validateBackup(backupText);
-  // Validation completes before the destructive transaction; failures roll back all tables.
-  await database.transaction('rw', [database.systems, database.characters, database.resources, database.rolls, database.preferences, database.combats], async () => {
-    await Promise.all([database.systems.clear(), database.characters.clear(), database.resources.clear(), database.rolls.clear(), database.preferences.clear(), database.combats.clear()]);
-    await database.systems.bulkAdd(data.systems);
-    await database.characters.bulkAdd(data.characters as Parameters<typeof database.characters.bulkAdd>[0]);
-    await database.resources.bulkAdd(data.resources as Parameters<typeof database.resources.bulkAdd>[0]);
-    await database.rolls.bulkAdd(data.rolls);
-    await database.preferences.bulkAdd(data.preferences);
-    await database.combats.bulkAdd(data.combats as Combat[]);
+  const tables = [database.systems, database.characters, database.resources, database.rolls, database.preferences, database.combats];
+  const owned = new Set(data.characters.flatMap(c => c.resourceIds));
+  const gameResources = (keys: Set<string>) => data.resources.filter(r => keys.has(r.systemKey) && !owned.has(r.id));
+  // Validation completes before the transaction; any failure inside rolls back all tables.
+  await database.transaction('rw', tables, async () => {
+    if (mode === 'all') {
+      await Promise.all(tables.map(t => t.clear()));
+      await database.systems.bulkAdd(data.systems);
+      await database.characters.bulkAdd(data.characters as Parameters<typeof database.characters.bulkAdd>[0]);
+      await database.resources.bulkAdd(data.resources as Parameters<typeof database.resources.bulkAdd>[0]);
+      await database.rolls.bulkAdd(data.rolls);
+      await database.preferences.bulkAdd(data.preferences);
+      await database.combats.bulkAdd(data.combats as Combat[]);
+    } else if (mode === 'games') {
+      await database.systems.bulkPut(data.systems);
+      await database.resources.bulkPut(gameResources(new Set(data.systems.map(s => s.key))) as Parameters<typeof database.resources.bulkPut>[0]);
+    } else {
+      if (!data.characters.length) throw new Error(copy.restoreNoCharacters);
+      const needed = new Set(data.characters.map(c => c.systemKey)), missing = new Set<string>();
+      for (const key of needed) {
+        const local = await database.systems.get(key), incoming = data.systems.find(s => s.key === key)!;
+        if (!local) missing.add(key);
+        else if (local.digest !== incoming.digest) throw new Error(`${copy.restoreSystemMismatch} ${incoming.definition.name}`);
+      }
+      await database.systems.bulkPut(data.systems.filter(s => missing.has(s.key)));
+      await database.resources.bulkPut([...gameResources(missing), ...data.resources.filter(r => owned.has(r.id))] as Parameters<typeof database.resources.bulkPut>[0]);
+      await database.characters.bulkPut(data.characters as Parameters<typeof database.characters.bulkPut>[0]);
+      const ids = new Set(data.characters.map(c => c.id));
+      await database.rolls.bulkPut(data.rolls.filter(r => r.characterId && ids.has(r.characterId)));
+    }
   });
 }
