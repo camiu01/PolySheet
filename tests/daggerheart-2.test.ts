@@ -10,10 +10,11 @@ import { runCharacterEvent } from '../src/persistence/character-events';
 import { createEvaluator } from '../src/engine/formulas';
 import { validationMessages } from '../src/engine/view-session';
 import { object } from '../src/domain/model';
+import { filterResources, resourceFilters } from '../src/engine/resource-filters';
 
 const root = '../daggerheart/export';
 const systemFile = `${root}/daggerheart.system.json`;
-const present = existsSync(systemFile) && JSON.parse(readFileSync(systemFile, 'utf8')).version === '2.0.0';
+const present = existsSync(systemFile) && JSON.parse(readFileSync(systemFile, 'utf8')).version.startsWith('2.0.');
 const database = new SheetDatabase(`dh2-${crypto.randomUUID()}`);
 afterAll(() => database.delete());
 
@@ -35,13 +36,22 @@ it.skipIf(!present)('imports with only the standing engine notes and derives tot
     const evaluator = createEvaluator(system.definition.character_stats, character.values, undefined, {
       resources: await database.resources.toArray(), resourceDefinitions: system.definition.resources,
       enumerations: system.definition.enumerated_types });
-    return { values: character.values, get: (id: string) => evaluator.get(id) };
+    return { values: character.values, get: (id: string) => evaluator.get(id), evaluate: (node: unknown) => evaluator.evaluate(node) };
   };
   let sheet = await read();
   // Guardian: evasion 9, 7 HP; chainmail: score 4, thresholds 7/15; longsword: d10+3.
   expect([sheet.get('evasion_total'), sheet.get('hp_max_total'), sheet.get('armor_total')]).toEqual([9, 7, 4]);
   expect([sheet.get('threshold_major'), sheet.get('threshold_severe'), sheet.get('proficiency_total')]).toEqual([8, 16, 1]);
   expect(sheet.get('primary_damage')).toBe('1d10+3');
+
+  // The subclass picker offers only the subclasses of the chosen class.
+  const subclasses = await installCatalogs(await Promise.all(['stalwart', 'vengeance', 'beastbound']
+    .map(name => catalog(`subclass/${name}.json`))), database);
+  const feat = system.definition.resources.find(r => r.id === 'feat')!;
+  const select = object(object(system.definition.character_creation_flow[0]).view).subviews as Record<string, unknown>[];
+  const filters = resourceFilters(select.find(v => v.id === 'creation_subclass')!.filters, feat, node => sheet.evaluate(node));
+  const offered = filterResources((await database.resources.bulkGet(subclasses)).map(r => r!), feat, filters, {});
+  expect(offered.map(r => r.id)).toEqual(subclasses.slice(0, 2));
 
   const duality = await runCharacterEvent(created.id, { name: 'duality', payload: { stat: 'strength', statName: 'Forza' } }, database);
   expect(duality.result.kind).toBe('roll');
