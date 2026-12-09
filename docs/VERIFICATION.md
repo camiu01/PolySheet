@@ -2,6 +2,52 @@
 
 [← README](../README.md) · [Docs index](README.md) · [How to run checks](DEVELOPMENT.md) · [Historical records](VERIFICATION_HISTORY.md) · [12:37 checkpoint](VERIFICATION_2026-11-16_1237.md)
 
+## Built-in sheet styles, roll totals and Daggerheart 2.0.0, 2026-12-09
+
+**Ready-made styles.** 5e, 5e2024 and Daggerheart now ship a style that
+applies until the user saves one:
+- 5e and 5e2024 use a paper-sheet order with paired half-width sections, in
+  Pergamena;
+- Daggerheart follows the printed sheet;
+- **Ripristina** returns to the shipped style.
+
+**Roll totals.** Roll result effects get `$event.result_1`, `$event.result_2`
+and so on, one total per rollable, so a system can compare dice. This is a
+PolySheet extension, documented in `COMPATIBILITY.md`.
+
+**Daggerheart 2.0.0** (sibling `daggerheart` repository) uses these to add:
+- calculated totals;
+- weapon slots and an equipped armor;
+- Duality and damage rolls;
+- guided creation and level-up.
+
+Checks:
+- `tests/sheet-style.test.tsx`: character style, then game style, then
+  shipped style, then default. Shipped styles are valid and list exactly the
+  real 5e and Daggerheart section ids.
+- `tests/duality-roll.test.ts` covers Hope, Fear and a tie with fixed dice. The
+  summed `$event.result` is unchanged.
+- `tests/daggerheart-2.test.ts` (local-only: it needs the sibling export and
+  `.reference/daggerheart-1.4.0.system.json`):
+  - the import gives only the two standing notes;
+  - Guardian with Chainmail and Longsword: Evasion 9, HP 7, Armor 4, thresholds
+    8/16, damage `1d10+3`;
+  - a Duality roll from Strength, and level 4 → 5 (Competenza 3, Major 12);
+  - the traits check accepts only +2, +1, +1, 0, 0, −1;
+  - a 1.4.0 character moves to 2.0.0 with no conflicts and keeps its values.
+- Browser, dev server:
+  - 5e opens in the shipped Pergamena order;
+  - a 1.4.0 test character moved to 2.0.0, and tapping Agility rolled the
+    Duality dice ("Con Paura", Fear record +1);
+  - guided creation blocks the traits page until the spread is valid.
+- Not changed: the 5e class-less load error (`max` over an empty class list)
+  and the 5e `rollStat` taps in resource and combatant views. Upstream
+  semantics for both are unverified, so they stay reported.
+- `npm run check`: 445 passed, 1 skipped. `npm run build` and
+  `npm audit --omit=dev` passed. Production e2e with `/PolySheet/`:
+  125 passed, 3 skipped. `/` was not rerun: routing, assets and the worker
+  are unchanged.
+
 ## Sheet styles per game and per character, 2026-12-09
 
 **Stile scheda** on a character sheet orders, hides and places top-level
