@@ -1,7 +1,7 @@
 /** @file Sheet styles: precedence, section ordering, validation, persistence and rendering. */
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { defaultSheetStyle, orderSections, resolveSheetStyle, sheetStyleSchema, type SheetStyle } from '../src/domain/sheet-style';
+import { builtinSheetStyles, defaultSheetStyle, orderSections, resolveSheetStyle, sheetStyleSchema, type SheetStyle } from '../src/domain/sheet-style';
 import { SheetDatabase, createCharacter, installSystem } from '../src/persistence/db';
 import { saveCharacterStyle, saveSystemStyle } from '../src/persistence/sheet-style';
 import { exportBackup, restoreBackup, validateBackup } from '../src/persistence/backup';
@@ -14,11 +14,24 @@ const style = (sections: SheetStyle['sections'], preset: SheetStyle['theme']['pr
   ({ sections, theme: { preset } });
 
 describe('style resolution', () => {
-  it('prefers the character style, then the game style, then the default', () => {
+  it('prefers the character style, then the game style, then the shipped preset, then the default', () => {
     const game = style([]), own = style([], 'notte');
-    expect(resolveSheetStyle('dh', { dh: game }, own)).toBe(own);
-    expect(resolveSheetStyle('dh', { dh: game })).toBe(game);
-    expect(resolveSheetStyle('5e', { dh: game })).toBe(defaultSheetStyle);
+    expect(resolveSheetStyle('5e', { '5e': game }, own)).toBe(own);
+    expect(resolveSheetStyle('5e', { '5e': game })).toBe(game);
+    expect(resolveSheetStyle('5e', {})).toBe(builtinSheetStyles['5e']);
+    expect(resolveSheetStyle('unknown-game', { '5e': game })).toBe(defaultSheetStyle);
+  });
+  it('ships valid presets whose section ids match the real 5e, 5e2024 and Daggerheart sheets', async () => {
+    const ids = {
+      '5e': ['avatar', 'notes', 'conditions', 'death_saving_throws', 'status', 'abilities', 'saving_throws', 'skills', 'companions',
+        'features', 'armors', 'weapons', 'equipment', 'attuned_items', 'spell_slots', 'spells'],
+      'polysheet-daggerheart': ['identity', 'defense', 'health', 'experiences', 'weapons', 'armors', 'inventory', 'classes', 'heritage', 'domain_cards', 'story']
+    };
+    for (const [game, preset] of Object.entries(builtinSheetStyles)) {
+      expect(sheetStyleSchema.safeParse(preset).success).toBe(true);
+      const known = ids[game === '5e2024' ? '5e' : game as keyof typeof ids];
+      expect(preset.sections.map(s => s.id).sort()).toEqual([...known].sort());
+    }
   });
   it('orders known sections, drops removed ones and appends new ones in source order', () => {
     const sections = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import type { Character, StoredSystem } from '../domain/model';
 import {
-  defaultSheetStyle, orderSections, sheetDensities, sheetFonts, sheetThemePresets, type SheetStyle
+  gameDefaultStyle, orderSections, sheetDensities, sheetFonts, sheetThemePresets, type SheetStyle
 } from '../domain/sheet-style';
 import { saveCharacterStyle, saveSystemStyle } from '../persistence/sheet-style';
 import { Modal, type Run } from './shared';
@@ -19,7 +19,8 @@ export function SheetStyleEditor({ system, character, gameStyle, context, run, o
 }) {
   const sections = system.definition.character_sheet_sections;
   const [scope, setScope] = useState<Scope>(character.sheetStyle ? 'character' : 'game');
-  const start = (from: Scope) => from === 'character' ? character.sheetStyle ?? gameStyle ?? defaultSheetStyle : gameStyle ?? defaultSheetStyle;
+  const preset = gameDefaultStyle(system.definition.id);
+  const start = (from: Scope) => (from === 'character' ? character.sheetStyle : undefined) ?? gameStyle ?? preset;
   // Every system section gets an explicit entry, so the list shows the full, current order.
   const complete = (style: SheetStyle): SheetStyle => ({ ...style, sections: orderSections(sections, style).map(entry => entry.layout) });
   const [draft, setDraftState] = useState<SheetStyle>(() => complete(start(scope)));
@@ -112,7 +113,7 @@ export function SheetStyleEditor({ system, character, gameStyle, context, run, o
     </fieldset>
 
     <div className="modal-actions" style={{ flexWrap: 'wrap' }}>
-      <button type="button" className="link-button" onClick={() => setDraft(complete(defaultSheetStyle))}>{it.sheetStyleReset}</button>
+      <button type="button" className="link-button" onClick={() => setDraft(complete(preset))}>{it.sheetStyleReset}</button>
       {scope === 'character' && character.sheetStyle && <button type="button" className="button secondary" onClick={() => void useGame()}>{it.sheetStyleUseGame}</button>}
       <button type="button" className="button secondary" onClick={close}>{it.cancel}</button>
       <button type="button" className="button primary" onClick={() => void save()}>{it.save}</button>
