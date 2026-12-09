@@ -20,6 +20,15 @@ rejects the format or leaves the action visibly unexecuted. A preview with zero
 errors may still have hundreds of warnings and produce runtime errors on
 unpopulated resource references. No diagnostic count is a compatibility certificate.
 
+## Per-rollable roll totals (PolySheet extension), 2026-12-09
+
+`on_result_effect` still receives the summed `$event.result`. It now also
+receives `$event.result_1`, `$event.result_2`… with each rollable's own
+total, in source order. This is not part of the upstream format: it lets a
+PolySheet-authored system compare dice, such as Daggerheart's Hope and Fear
+d12s. Upstream systems never read these names, so their behavior is
+unchanged. Evidence: `tests/duality-roll.test.ts`.
+
 ## Scoped stat paths, prefilters and card commands, 2026-11-20
 
 Evidence: official 5e 0.9.1 package SHA-256
