@@ -389,7 +389,7 @@ details:not(.sheet-section,.diagnostic-group,.source-collapsible)[open]>summary:
 .modal-body .view-composite>.view-wrapper>.field{margin-block:0}
 .section-heading:empty{display:none}
 .modal-body .source-resource-item .view-composite{justify-content:flex-start!important}
-.modal-body .view-wrapper:has(>.choice-field){flex:0 1 280px}
+.modal-body .view-composite>.view-wrapper:has(>.choice-field){flex:0 1 280px}
 .modal-body .choice-field{min-width:220px}
 .modal-body .view-wrapper:has(>.view-composite)+.view-wrapper:has(>.view-composite){margin-top:12px}
 .source-form-controls>.base-grid{margin-top:16px}
