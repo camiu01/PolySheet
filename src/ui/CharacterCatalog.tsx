@@ -4,7 +4,6 @@ import { isResourceReference, type Character, type ResourceInstance, type Stored
 import { assignCatalog, catalogFields, removeCharacterClass, setCharacterSubrace } from '../persistence/catalog';
 import { commitCharacterView, commitResourceView } from '../persistence/views';
 import { subraceFields, subraceOptions } from '../engine/character-origins';
-import { CATALOG_ROOTS } from '../importing/catalog';
 import { FieldInput } from './FieldInput';
 import { it } from './it';
 import { Warning, type Run } from './shared';
@@ -37,7 +36,7 @@ export function CharacterCatalog({ character, system, resources, run }: {
   return <section className="aside-note">
     <h2>{it.catalog}</h2><Warning>{it.catalogWarning}</Warning>
     <fieldset disabled={busy} className="source-form-fields">
-      {!templates.some(r => CATALOG_ROOTS.includes(r.definitionId)) && <p className="muted">{it.noCatalog}</p>}
+      {!templates.some(r => r.definitionId === 'class' || fields.singular.some(f => f.resource_type === r.definitionId)) && <p className="muted">{it.noCatalog}</p>}
       {fields.singular.map(field => {
         const value = character.values[field.id];
         const assigned = isResourceReference(value) ? resources.find(r => r.id === value.resourceId) : undefined;

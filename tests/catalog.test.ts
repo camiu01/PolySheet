@@ -301,3 +301,15 @@ it('batch-adds staged records but rejects forged catalog identity, duplicates an
     { ...base, id: child, catalogGroup: root, sourceId: 'up-child' }], system.key, database);
   expect(await database.resources.count()).toBe(3);
 });
+it('accepts any root resource the system defines and rejects undefined roots', async () => {
+  const source = { ...catalogSystem, resources: [...catalogSystem.resources,
+    { id: 'subclass', name: 'Sottoclasse', stats: [{ id: 'name', name: 'name', type: 'base', value_type: 'string', default_value: '' }] }] };
+  const { system } = await setup(source);
+  const original = JSON.stringify({ system: 'catalog-original', resource_id: 'subclass', stats: { id: 'champion', name: { value: 'Campione' } } });
+  const preview = await prepareCatalog(original, 'test', system);
+  expect(preview.resources.find(r => r.id === preview.rootId)).toMatchObject({ definitionId: 'subclass', sourceId: 'champion' });
+  const template = await prepareCatalogTemplate(original, 'test', system);
+  expect(template.resources[0]).toMatchObject({ definitionId: 'subclass', name: 'Campione' });
+  expect(template.resources[0].catalogIssue).toBeUndefined();
+  await expect(prepareCatalog(original.replace('"subclass"', '"beastform"'), 'test', system)).rejects.toThrow();
+});
