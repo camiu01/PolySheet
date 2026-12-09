@@ -23,6 +23,9 @@ import { resolveCharacterOverrides } from '../engine/overrides';
 import { CharacterProgression } from './CharacterProgression';
 import { catalogFields } from '../persistence/catalog';
 import { VersionSwitch } from './VersionSwitch';
+import { SheetStyleEditor } from './SheetStyleEditor';
+import { resolveSheetStyle, type SheetStyle } from '../domain/sheet-style';
+import type { CSSProperties } from 'react';
 
 /** Name the declared class/origin fields that have no assigned resource yet; nothing is assigned or inferred here. */
 function missingSetup(system: StoredSystem, character: Character): string[] {
@@ -85,6 +88,9 @@ export const CharacterSheet = memo(function CharacterSheet({ character, system, 
   const [formBusy, setFormBusy] = useState(false);
   const [setup, setSetup] = useState(false);
   const [progression, setProgression] = useState(false);
+  const [styling, setStyling] = useState(false);
+  const [preview, setPreview] = useState<SheetStyle | null>(null);
+  const preferences = useLiveQuery(() => db.preferences.get('app'));
   const events = useCharacterEvents(system, character);
   // Unsaved card selections live with this sheet only; a reload starts from the saved values.
   const cardInputs = useRef(new Map<string, Record<string, unknown>>());
@@ -108,6 +114,12 @@ export const CharacterSheet = memo(function CharacterSheet({ character, system, 
     onCommit: (patch: import('../persistence/views').ValuePatch, additions?: import('../domain/model').ResourceInstance[]) => commitCharacterView(character.id, patch, additions)
   };
   const missing = missingSetup(system, character);
+  const gameStyle = preferences?.sheetStyles?.[system.definition.id];
+  const style = preview ?? resolveSheetStyle(system.definition.id, preferences?.sheetStyles, character.sheetStyle);
+  const themeAttributes = {
+    'data-sheet-theme': style.theme.preset, 'data-sheet-font': style.theme.font, 'data-sheet-density': style.theme.density,
+    style: style.theme.accent ? { '--sheet-accent': style.theme.accent } as CSSProperties : undefined
+  };
   const groups = system.definition.character_creation_flow.flatMap(page => {
     try { return sessionViews(object(page).view).filter(v => v.type === 'section' && Array.isArray(v.content) && v.content.some(c => object(c).type === 'stat')); }
     catch { return []; }
@@ -120,6 +132,7 @@ export const CharacterSheet = memo(function CharacterSheet({ character, system, 
       action={<div className="button-row character-sheet-actions">
         {system.definition.progression_systems.experience_levelling_system != null
           && <button type="button" className="button secondary" onClick={() => setProgression(true)}>{it.progression}</button>}
+        <button type="button" className="button secondary" onClick={() => setStyling(true)}>{it.sheetStyle}</button>
         <button type="button" className="button primary" onClick={() => setSetup(true)}>{it.characterSetup}</button>
         <button type="button" className="icon-button danger-text" aria-label={it.delete} title={it.deleteCharacter}
           onClick={() => setDeleting(true)}><Trash2 size={17} /></button>
@@ -133,9 +146,11 @@ export const CharacterSheet = memo(function CharacterSheet({ character, system, 
     {setup && <CharacterCreator systems={[system]} character={character} onSystemChange={() => undefined}
       run={run} onClose={() => setSetup(false)} onDone={() => setSetup(false)} />}
     {progression && <CharacterProgression character={character} system={system} resources={resources} sheet={context} onClose={() => setProgression(false)} />}
-    <div className="sheet-layout"><div className="sheet-main">
+    {styling && <SheetStyleEditor system={system} character={character} gameStyle={gameStyle} context={context}
+      run={run} onPreview={setPreview} onClose={() => setStyling(false)} />}
+    <div className="sheet-layout"><div className="sheet-main" {...themeAttributes}>
       <h2 className="sr-only">{it.sheet}</h2>
-      <ViewErrorGroup><SheetSections sections={system.definition.character_sheet_sections} context={context} /></ViewErrorGroup>
+      <ViewErrorGroup><SheetSections sections={system.definition.character_sheet_sections} context={context} style={style} /></ViewErrorGroup>
       {groups.length > 0 && <details className="base-editor"><summary>{it.sourceFormGroups}</summary><p className="muted">{it.sourceFormHelp}</p>
         {groups.map((v, i) => <button className="button secondary" key={`${v.id}:${i}`} onClick={() => setSourceGroup(v)}>{it.edit} · {v.id}</button>)}
       </details>}

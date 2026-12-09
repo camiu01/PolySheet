@@ -472,7 +472,18 @@ export const it = {
   viewCheckboxStat: 'Checkbox senza statistica booleana base', viewPagesRequired: 'Viste delle pagine richieste',
   viewPageNames: 'Nomi e pagine non coincidono', viewResourcePath: 'Percorso della risorsa richiesto',
   viewCounterNumeric: 'Il contatore richiede una statistica numerica', viewPickerBase: 'Il selettore richiede un campo base diretto',
-  viewComplexValue: 'Valore complesso non visualizzabile come testo'
+  viewComplexValue: 'Valore complesso non visualizzabile come testo',
+  sheetStyle: 'Stile scheda', sheetStyleScope: 'Applica a', sheetStyleGame: 'Tutti i personaggi di',
+  sheetStyleCharacter: 'Solo questo personaggio', sheetStyleSections: 'Sezioni',
+  sheetStyleSectionsHelp: 'Riordina, nascondi o affianca le sezioni. Il sistema importato non cambia.',
+  sheetStyleUp: 'Sposta su', sheetStyleDown: 'Sposta giù', sheetStyleVisible: 'Visibile', sheetStyleHalf: 'Metà larghezza',
+  sheetStyleTheme: 'Tema', sheetStyleAccent: 'Colore principale', sheetStyleAccentReset: 'Colore del tema',
+  sheetStyleFont: 'Carattere', sheetStyleDensity: 'Densità',
+  sheetStylePresets: { polysheet: 'PolySheet', pergamena: 'Pergamena', notte: 'Notte', contrasto: 'Alto contrasto' },
+  sheetStyleFonts: { serif: 'Con grazie', sans: 'Senza grazie', mono: 'Monospaziato' },
+  sheetStyleDensities: { comfortable: 'Comoda', compact: 'Compatta' },
+  sheetStyleReset: 'Ripristina predefinito', sheetStyleUseGame: 'Usa lo stile del gioco',
+  sheetStyleSaved: 'Stile scheda salvato.'
 };
 
 /** Catalogue shape; every locale must export the same keys. */

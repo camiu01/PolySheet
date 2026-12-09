@@ -2,6 +2,30 @@
 
 [← README](../README.md) · [Docs index](README.md) · [How to run checks](DEVELOPMENT.md) · [Historical records](VERIFICATION_HISTORY.md) · [12:37 checkpoint](VERIFICATION_2026-11-16_1237.md)
 
+## Sheet styles per game and per character, 2026-12-09
+
+**Stile scheda** on a character sheet orders, hides and places top-level
+sections side by side, and picks a theme (PolySheet, Pergamena, Notte, Alto
+contrasto), accent colour, font and density. A style belongs to the game
+(keyed by system id, so it survives version changes) or to one character,
+which wins. Imported systems are not changed; styles travel in backups.
+
+- `tests/sheet-style.test.tsx`: character over game over default; removed
+  sections dropped and new ones appended; non-hex colours and unknown keys
+  rejected; game and character styles survive a backup round trip; a backup
+  without styles restores and one with an invalid style is refused; sections
+  render in style order, hidden ones skipped, half width marked.
+- `tests/e2e/sheet-style.spec.ts`: reorder, hide and theme for the game
+  persist after a reload; a character override wins and hands back.
+- Checked in the browser with the local Daggerheart 1.4.0 export: Pergamena
+  with four half-width sections; text fields first stayed dark inside the
+  light theme (fixed with `--input`), and the theme leaked into the base
+  values editor outside the sections (now scoped to sections and navigation).
+- `npm run check`: 440 passed, 1 skipped. `npm run build` and
+  `npm audit --omit=dev` passed. Production e2e on desktop and mobile with
+  `/PolySheet/`: 125 passed, 3 skipped. The `/` base path was not rerun:
+  routing, assets and worker are unchanged.
+
 ## Moving a character to a newer game version, 2026-11-30
 
 Found while updating the local Daggerheart export: a 1.1.0 character could only

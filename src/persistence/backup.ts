@@ -7,6 +7,7 @@ import { boundedJson, prepareSystem } from '../importing/system';
 import { artifactBytes, prepareImport } from '../importing/package';
 import { matchesType, MAX_STORED_RESOURCES, object, type Character, type Combat, type ResourceInstance } from '../domain/model';
 import { checkReferences } from '../domain/references';
+import { sheetStyleSchema } from '../domain/sheet-style';
 import { eligibleCombatants, initiativeOrder } from '../engine/combat';
 import { db, type SheetDatabase } from './db';
 import { catalogDigest, prepareCatalogTemplate } from '../importing/catalog';
@@ -32,6 +33,7 @@ const schema = z.object({
     id, systemKey: id, name: z.string().max(500), values: record,
     resourceIds: z.array(id).max(10000), createdAt: date, updatedAt: date,
     revision: z.number().int().nonnegative(),
+    sheetStyle: sheetStyleSchema.optional(),
     overrides: z.record(z.string(), z.object({
       values: z.record(z.string(), z.object({ aggregation: z.enum(['set','sum','max','min','none']), value: z.unknown() })).optional(),
       modifiers: z.record(z.string(), z.object({ aggregation: z.enum(['set','sum','max','min','none']), value: z.unknown() })).optional()
@@ -62,7 +64,8 @@ const schema = z.object({
   })).max(1000),
   preferences: z.array(z.object({
     id: z.literal('app'), theme: z.enum(['light', 'dark']),
-    historyLimit: z.number().int().min(1).max(1000), locale: z.enum(['it', 'en']).optional()
+    historyLimit: z.number().int().min(1).max(1000), locale: z.enum(['it', 'en']).optional(),
+    sheetStyles: z.record(z.string().min(1).max(500), sheetStyleSchema).optional()
   })).max(1)
 });
 /** Export a v4 snapshot including reversible character overrides in one read transaction. */
